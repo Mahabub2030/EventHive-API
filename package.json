@@ -3,12 +3,12 @@
   "module": "server.ts",
   "type": "module",
   "private": true,
-"scripts": {
-  "start": "bun src/server.ts",
-  "dev": "bun --watch src/server.ts",
-  "build": "bun build src/server.ts --outdir dist --target bun",
-  "typecheck": "tsc --noEmit"
-},
+  "scripts": {
+    "start": "bun src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "build": "bun build src/server.ts --outdir dist --target bun",
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/bun": "latest",
