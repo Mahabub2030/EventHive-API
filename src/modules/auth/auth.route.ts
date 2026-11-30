@@ -1,8 +1,9 @@
 import { Router } from "express";
+import { authController } from "./auth.controller";
 
-const router = Router();
+const authRouter = Router();
 
-router.post("/signup", authController.signup);
-router.post("/login", authController.login);
+authRouter.post("/signup", authController.register);
+authRouter.post("/login", authController.login);
 
-export default router;
+export default authRouter;
