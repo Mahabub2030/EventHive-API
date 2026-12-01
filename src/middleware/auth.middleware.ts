@@ -7,9 +7,12 @@ const verifyToken: RequestHandler = async (req, res, next) => {
   if (!authHeader) {
     throw new Error("Access Denied! Token not found!");
   }
-
+  const [, token] = authHeader.split(" ");
+  if (!token) {
+    throw new Error("Access Denied! Token not found!");
+  }
   try {
-    const decoded = jwtHelpers.verifyToken(authHeader);
+    const decoded = jwtHelpers.verifyToken(token);
     console.log({ decoded });
     req.user = decoded as JwtPayload;
     next();
@@ -17,7 +20,6 @@ const verifyToken: RequestHandler = async (req, res, next) => {
     throw new Error("Invalid or expired token.");
   }
 };
-
 const authorizedRoles = (...roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user || !roles.includes(req.user.role)) {
