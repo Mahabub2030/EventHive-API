@@ -7,7 +7,7 @@ const ErrorHandler = (
   next: NextFunction,
 ) => {
   console.log({ err });
-
+  console.log("this form the error handler");
   let statusCode = err.statusCode ?? 500;
   let message = err.message || "Internal Server Error";
   let errDetails = err;

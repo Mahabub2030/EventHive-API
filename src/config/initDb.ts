@@ -11,7 +11,6 @@ const createTablesQuery = `
       created_at  TIMESTAMPTZ(3) NOT NULL DEFAULT NOW(),
       updated_at  TIMESTAMPTZ(3) NOT NULL DEFAULT NOW()
   );
-
   -- stops the same email being registered twice with different letter case
   CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx
       ON users (LOWER(email));

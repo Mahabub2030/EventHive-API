@@ -1,34 +1,54 @@
-import type { RequestHandler, Request, Response, NextFunction } from "express";
-import { jwtHelpers } from "../utils/jwtHelpers";
-import type { JwtPayload } from "jsonwebtoken";
+import type { Request, RequestHandler } from "express";
+import jwt from "jsonwebtoken";
+import { AppError } from "../utils/AppError";
+import config from "../config";
+import type { Role } from "../modules/auth/auth.interface";
 
-const verifyToken: RequestHandler = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
-    throw new Error("Access Denied! Token not found!");
+export const authenticate: RequestHandler = (req, _res, next) => {
+  const header = req.headers.authorization;
+  if (!header) {
+    throw new AppError(401, "Authentication token is missing");
   }
-  const [, token] = authHeader.split(" ");
-  if (!token) {
-    throw new Error("Access Denied! Token not found!");
-  }
+
+  // both "Bearer <token>" and "<token>" are allowed
+  const token = header.replace(/^Bearer\s+/i, "").trim();
+
   try {
-    const decoded = jwtHelpers.verifyToken(token);
-    console.log({ decoded });
-    req.user = decoded as JwtPayload;
-    next();
+    const payload = jwt.verify(token, config.jwt_secret, {
+      algorithms: ["HS256"],
+    });
+
+    if (
+      typeof payload === "string" ||
+      typeof payload.id !== "number" ||
+      typeof payload.role !== "string"
+    ) {
+      throw new Error("Unexpected token payload");
+    }
+
+    req.user = { id: payload.id, role: payload.role as Role };
   } catch {
-    throw new Error("Invalid or expired token.");
+    throw new AppError(401, "Invalid or expired token");
   }
+
+  next();
 };
-const authorizedRoles = (...roles: string[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      const error = new Error("Forbidden: You don't have access!");
-      error.statusCode = 403;
-      throw error;
+
+export function requireRole(...roles: Role[]): RequestHandler {
+  return (req, _res, next) => {
+    if (!roles.includes(getUser(req).role)) {
+      throw new AppError(
+        403,
+        "You do not have permission to perform this action",
+      );
     }
     next();
   };
-};
+}
 
-export const authMiddleware = { verifyToken, authorizedRoles };
+export function getUser(req: Request): AuthUser {
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
+  return req.user;
+}
