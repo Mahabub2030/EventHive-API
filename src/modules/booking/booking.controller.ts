@@ -3,8 +3,7 @@ import { idParamSchema, parse } from "../../utils/validation";
 import * as bookingService from "./booking.service";
 import { createBookingSchema } from "./booking.validation";
 import { sendResponse } from "../../utils/send-response";
-import type { ParamsDictionary } from "express-serve-static-core";
-import type { ParsedQs } from "qs";
+import { getUser } from "../../middleware/auth.middleware";
 
 export async function createBooking(
   req: Request,
@@ -30,9 +29,4 @@ export async function cancelBooking(
   const { id } = parse(idParamSchema, req.params);
   const booking = await bookingService.cancelBooking(id, getUser(req));
   sendResponse(res, 200, "Booking cancelled successfully", booking);
-}
-function getUser(
-  req: Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>,
-): import("../auth/auth.interface").AuthUser {
-  throw new Error("Function not implemented.");
 }

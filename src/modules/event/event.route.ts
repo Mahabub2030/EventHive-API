@@ -15,7 +15,17 @@ eventRouter.post(
 );
 
 // role and ownership are checked in the service, after the 404 check
-eventRouter.patch("/:id", eventController.updateEvent);
-eventRouter.delete("/:id", eventController.deleteEvent);
+eventRouter.patch(
+  "/:id",
+  authenticate,
+  requireRole("organizer"),
+  eventController.updateEvent,
+);
+eventRouter.delete(
+  "/:id",
+  authenticate,
+  requireRole("organizer"),
+  eventController.deleteEvent,
+);
 
 export default eventRouter;
