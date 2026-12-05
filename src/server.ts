@@ -15,5 +15,4 @@ const startServer = async () => {
     console.error("Failed to connect server", error);
   }
 };
-
 startServer();

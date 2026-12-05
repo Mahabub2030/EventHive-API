@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import * as eventController from "./event.controller";
+import { authenticate, requireRole } from "../../middleware/auth.middleware";
 
 const eventRouter = Router();
 
@@ -8,8 +9,8 @@ eventRouter.get("/", eventController.getEvents);
 eventRouter.get("/:id", eventController.getEvent);
 eventRouter.post(
   "/",
-  // authorizedRoles,
-  // requireRole("organizer"),
+  authenticate,
+  requireRole("organizer"),
   eventController.createEvent,
 );
 

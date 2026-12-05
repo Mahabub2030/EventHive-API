@@ -1,16 +1,22 @@
 import type { Request, Response } from "express";
 
+import { AppError } from "../../utils/AppError"; // check this path, see below
 import { sendResponse } from "../../utils/send-response";
 import { idParamSchema, parse } from "../../utils/validation";
+import type { AuthUser } from "../auth/auth.interface";
 import * as eventService from "./event.service";
 import {
   createEventSchema,
   listEventsSchema,
   updateEventSchema,
 } from "./event.validation";
-import type { ParamsDictionary } from "express-serve-static-core";
-import type { ParsedQs } from "qs";
-import type { AuthUser } from "../auth/auth.interface";
+
+function getUser(req: Request): AuthUser {
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
+  return req.user;
+}
 
 export async function createEvent(req: Request, res: Response): Promise<void> {
   const input = parse(createEventSchema, req.body ?? {});
@@ -41,9 +47,4 @@ export async function deleteEvent(req: Request, res: Response): Promise<void> {
   const { id } = parse(idParamSchema, req.params);
   await eventService.deleteEvent(id, getUser(req));
   sendResponse(res, 200, "Event deleted successfully", null);
-}
-function getUser(
-  req: Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>,
-): AuthUser {
-  throw new Error("Function not implemented.");
 }

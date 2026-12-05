@@ -1,8 +1,9 @@
 import type { Request, RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { AppError } from "../utils/AppError";
+
 import config from "../config";
-import type { Role } from "../modules/auth/auth.interface";
+import type { AuthUser, Role } from "../modules/auth/auth.interface";
 
 export const authenticate: RequestHandler = (req, _res, next) => {
   const header = req.headers.authorization;
@@ -12,9 +13,13 @@ export const authenticate: RequestHandler = (req, _res, next) => {
 
   // both "Bearer <token>" and "<token>" are allowed
   const token = header.replace(/^Bearer\s+/i, "").trim();
+  const secret = config.jwt_secret;
+  if (!secret) {
+    throw new AppError(500, "JWT secret is not configured");
+  }
 
   try {
-    const payload = jwt.verify(token, config.jwt_secret, {
+    const payload = jwt.verify(token, secret, {
       algorithms: ["HS256"],
     });
 

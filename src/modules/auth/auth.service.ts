@@ -26,7 +26,6 @@ const login = async (email: string, password: string) => {
     const error = new Error("Invalid Email or Password");
     throw error;
   }
-
   const token = jwtHelpers.generateToken({
     id: user.id,
     email: user.email,
@@ -35,8 +34,14 @@ const login = async (email: string, password: string) => {
 
   return { user, token };
 };
-
+const getUser = async (id: number) => {
+  const result = await pool.query<IUser>("SELECT * FROM users WHERE id = $1", [
+    id,
+  ]);
+  return result.rows[0];
+};
 export const authService = {
   register,
   login,
+  getUser,
 };

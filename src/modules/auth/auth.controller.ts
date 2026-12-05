@@ -25,5 +25,15 @@ const login: RequestHandler = async (req, res, next) => {
     },
   });
 };
+const getUser: RequestHandler = async (req, res, next) => {
+  const { id } = req.params;
+  const user = await authService.getUser(Number(id));
+  res.send({
+    message: "User fetched successfully",
+    data: {
+      user,
+    },
+  });
+};
 
-export const authController = { register, login };
+export const authController = { register, login, getUser };
