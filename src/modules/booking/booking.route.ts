@@ -11,7 +11,17 @@ bookingRouter.post(
   requireRole("organizer"),
   bookingController.createBooking,
 );
-bookingRouter.get("/", bookingController.getMyBookings);
-bookingRouter.patch("/:id/cancel", bookingController.cancelBooking);
+bookingRouter.get(
+  "/",
+  authenticate,
+  requireRole("organizer"),
+  bookingController.getMyBookings,
+);
+bookingRouter.patch(
+  "/:id/cancel",
+  authenticate,
+  requireRole("organizer"),
+  bookingController.cancelBooking,
+);
 
 export default bookingRouter;
