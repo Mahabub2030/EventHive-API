@@ -4,9 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "bun src/server.ts",
+    "start": "node src/server.ts",
     "dev": "bun --watch src/server.ts",
-    "build": "bun build src/server.ts --outdir dist --target bun",
+    "build": "tsup",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -32,6 +32,8 @@
     "http-status": "^2.1.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "tsup": "^9.0.0",
+    "vercel": "^68.6.0",
     "zod": "^4.6.7"
   }
 }

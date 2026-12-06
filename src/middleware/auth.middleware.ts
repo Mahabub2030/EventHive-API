@@ -55,5 +55,5 @@ export function getUser(req: Request): AuthUser {
   if (!req.user) {
     throw new AppError(401, "Authentication required");
   }
-  return req.user;
+  return req.user as AuthUser;
 }
