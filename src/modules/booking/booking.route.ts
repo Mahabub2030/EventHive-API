@@ -17,6 +17,13 @@ bookingRouter.get(
   requireRole("organizer"),
   bookingController.getMyBookings,
 );
+// need implement getBookingById in booking.controller.ts and booking.service.ts
+// bookingRouter.get(
+//   "/:id",
+//   authenticate,
+//   requireRole("organizer"),
+//   bookingController.getBookingById,
+// );
 bookingRouter.patch(
   "/:id/cancel",
   authenticate,
